@@ -2,7 +2,8 @@
 
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import type { VCDData, VCDChange } from './types';
-import { ZoomIn, ZoomOut, ChevronLeft, ChevronRight, Grid3X3, MousePointer2, Activity } from 'lucide-react';
+import { ZoomIn, ZoomOut, ChevronLeft, ChevronRight, Grid3X3, MousePointer2, Activity, Brain } from 'lucide-react';
+import WaveformQAPanel from './WaveformQAPanel';
 
 interface WaveformViewerProps {
   vcdData: VCDData;
@@ -34,6 +35,7 @@ export default function WaveformViewer({ vcdData, selectedSignals }: WaveformVie
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState(0);
   const [hoveredSignal, setHoveredSignal] = useState<string | null>(null);
+  const [aiPanelOpen, setAiPanelOpen] = useState(false);
 
   const totalTime = vcdData.maxTime - vcdData.minTime || 1;
   const totalWidth = totalTime * pixelsPerUnit;
@@ -365,220 +367,245 @@ export default function WaveformViewer({ vcdData, selectedSignals }: WaveformVie
           >
             <Grid3X3 size={14} />
           </button>
+          <div className="w-px h-4 bg-border-default mx-1" />
+          <button
+            onClick={() => setAiPanelOpen(!aiPanelOpen)}
+            className={`p-1 rounded transition-colors cursor-pointer ${
+              aiPanelOpen ? 'text-accent-primary bg-accent-muted/20' : 'text-text-muted hover:text-accent-primary hover:bg-accent-muted/10'
+            }`}
+            title="Ask AI about waveforms"
+            aria-label="Ask AI about waveforms"
+          >
+            <Brain size={14} />
+          </button>
           <span className="text-[10px] text-text-disabled">
             {vcdData.timescale}
           </span>
         </div>
       </div>
 
-      {/* Main canvas area */}
-      <div
-        ref={containerRef}
-        className="flex-1 overflow-hidden relative"
-        onWheel={handleWheel}
-      >
-        {selectedSignalInfo.length === 0 ? (
-          <div className="flex items-center justify-center h-full">
-            <div className="text-center py-12">
-              <Activity size={32} className="mx-auto mb-2 text-text-disabled" />
-              <p className="text-sm text-text-muted">No signals selected</p>
-              <p className="text-xs text-text-disabled mt-1">
-                Select signals from the tree to view waveforms
-              </p>
+      {/* Main content area with optional AI panel */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Waveform canvas */}
+        <div
+          ref={containerRef}
+          className="flex-1 overflow-hidden relative"
+          onWheel={handleWheel}
+        >
+          {selectedSignalInfo.length === 0 ? (
+            <div className="flex items-center justify-center h-full">
+              <div className="text-center py-12">
+                <Activity size={32} className="mx-auto mb-2 text-text-disabled" />
+                <p className="text-sm text-text-muted">No signals selected</p>
+                <p className="text-xs text-text-disabled mt-1">
+                  Select signals from the tree to view waveforms
+                </p>
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="flex h-full">
-            {/* Signal labels panel (fixed) */}
-            <div
-              className="shrink-0 overflow-hidden border-r border-border-default bg-bg-primary z-10"
-              style={{ width: SIGNAL_LABEL_WIDTH }}
-            >
-              {/* Ruler label placeholder */}
+          ) : (
+            <div className="flex h-full">
+              {/* Signal labels panel (fixed) */}
               <div
-                className="border-b border-border-default bg-bg-secondary flex items-center px-3"
-                style={{ height: RULER_HEIGHT }}
+                className="shrink-0 overflow-hidden border-r border-border-default bg-bg-primary z-10"
+                style={{ width: SIGNAL_LABEL_WIDTH }}
               >
-                <span className="text-[10px] text-text-disabled uppercase tracking-wider font-medium">
-                  Signal
-                </span>
+                {/* Ruler label placeholder */}
+                <div
+                  className="border-b border-border-default bg-bg-secondary flex items-center px-3"
+                  style={{ height: RULER_HEIGHT }}
+                >
+                  <span className="text-[10px] text-text-disabled uppercase tracking-wider font-medium">
+                    Signal
+                  </span>
+                </div>
+                {/* Signal labels */}
+                <div style={{ height: viewportHeight - RULER_HEIGHT, overflow: 'hidden' }}>
+                  {selectedSignalInfo.map((sig, i) => (
+                    <div
+                      key={sig.id}
+                      className="flex items-center px-3 border-b border-border-default/50 text-xs text-text-secondary hover:bg-bg-hover transition-colors"
+                      style={{ height: SIGNAL_HEIGHT }}
+                      onMouseEnter={() => setHoveredSignal(sig.id)}
+                      onMouseLeave={() => setHoveredSignal(null)}
+                      title={sig.name}
+                    >
+                      <span className="truncate">{sig.name.split('.').pop()}</span>
+                      <span className="ml-auto text-[10px] text-text-disabled">
+                        {sig.width > 1 ? `[${sig.width}:0]` : ''}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              {/* Signal labels */}
-              <div style={{ height: viewportHeight - RULER_HEIGHT, overflow: 'hidden' }}>
-                {selectedSignalInfo.map((sig, i) => (
-                  <div
-                    key={sig.id}
-                    className="flex items-center px-3 border-b border-border-default/50 text-xs text-text-secondary hover:bg-bg-hover transition-colors"
-                    style={{ height: SIGNAL_HEIGHT }}
-                    onMouseEnter={() => setHoveredSignal(sig.id)}
-                    onMouseLeave={() => setHoveredSignal(null)}
-                    title={sig.name}
-                  >
-                    <span className="truncate">{sig.name.split('.').pop()}</span>
-                    <span className="ml-auto text-[10px] text-text-disabled">
-                      {sig.width > 1 ? `[${sig.width}:0]` : ''}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
 
-            {/* Waveform canvas (scrollable) */}
-            <div
-              className="flex-1 overflow-hidden relative"
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onMouseLeave={handleMouseUp}
-              onClick={handleWaveformClick}
-            >
-              <svg
-                ref={svgRef}
-                width={Math.max(viewportWidth, totalWidth)}
-                height={viewportHeight}
-                className="block"
-                style={{ transform: `translateX(${-scrollOffset * pixelsPerUnit}px)` }}
+              {/* Waveform canvas (scrollable) */}
+              <div
+                className="flex-1 overflow-hidden relative"
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+                onClick={handleWaveformClick}
               >
-                {/* Background */}
-                <rect width="100%" height="100%" fill="var(--editor-bg, #1e1e2e)" />
+                <svg
+                  ref={svgRef}
+                  width={Math.max(viewportWidth, totalWidth)}
+                  height={viewportHeight}
+                  className="block"
+                  style={{ transform: `translateX(${-scrollOffset * pixelsPerUnit}px)` }}
+                >
+                  {/* Background */}
+                  <rect width="100%" height="100%" fill="var(--editor-bg, #1e1e2e)" />
 
-                {/* Grid lines */}
-                {showGrid &&
-                  Array.from(
+                  {/* Grid lines */}
+                  {showGrid &&
+                    Array.from(
+                      { length: Math.ceil(totalTime / gridInterval) + 1 },
+                      (_, i) => vcdData.minTime + i * gridInterval
+                    ).map((t) => {
+                      const x = (t - vcdData.minTime) * pixelsPerUnit;
+                      return (
+                        <line
+                          key={`grid-${t}`}
+                          x1={x}
+                          y1={RULER_HEIGHT}
+                          x2={x}
+                          y2={viewportHeight}
+                          stroke="rgba(255,255,255,0.06)"
+                          strokeWidth={1}
+                        />
+                      );
+                    })}
+
+                  {/* Time ruler */}
+                  {Array.from(
                     { length: Math.ceil(totalTime / gridInterval) + 1 },
                     (_, i) => vcdData.minTime + i * gridInterval
                   ).map((t) => {
                     const x = (t - vcdData.minTime) * pixelsPerUnit;
                     return (
-                      <line
-                        key={`grid-${t}`}
-                        x1={x}
-                        y1={RULER_HEIGHT}
-                        x2={x}
-                        y2={viewportHeight}
-                        stroke="rgba(255,255,255,0.06)"
-                        strokeWidth={1}
-                      />
+                      <g key={`ruler-${t}`}>
+                        <line
+                          x1={x}
+                          y1={RULER_HEIGHT}
+                          x2={x}
+                          y2={RULER_HEIGHT + 5}
+                          stroke="rgba(255,255,255,0.3)"
+                          strokeWidth={1}
+                        />
+                        <text
+                          x={x + 4}
+                          y={RULER_HEIGHT - 6}
+                          fill="rgba(255,255,255,0.5)"
+                          fontSize="9"
+                          fontFamily="ui-monospace, monospace"
+                        >
+                          {formatTime(t)}
+                        </text>
+                      </g>
                     );
                   })}
 
-                {/* Time ruler */}
-                {Array.from(
-                  { length: Math.ceil(totalTime / gridInterval) + 1 },
-                  (_, i) => vcdData.minTime + i * gridInterval
-                ).map((t) => {
-                  const x = (t - vcdData.minTime) * pixelsPerUnit;
-                  return (
-                    <g key={`ruler-${t}`}>
-                      <line
-                        x1={x}
-                        y1={RULER_HEIGHT}
-                        x2={x}
-                        y2={RULER_HEIGHT + 5}
-                        stroke="rgba(255,255,255,0.3)"
-                        strokeWidth={1}
+                  {/* Ruler baseline */}
+                  <line
+                    x1={0}
+                    y1={RULER_HEIGHT}
+                    x2="100%"
+                    y2={RULER_HEIGHT}
+                    stroke="rgba(255,255,255,0.15)"
+                    strokeWidth={1}
+                  />
+
+                  {/* Signal waveforms */}
+                  {selectedSignalInfo.map((sig, i) => {
+                    const y = RULER_HEIGHT + i * SIGNAL_HEIGHT + SIGNAL_HEIGHT / 2;
+                    const color = WAVE_COLORS[i % WAVE_COLORS.length];
+                    return (
+                      <g key={sig.id}>
+                        {/* Signal separator line */}
+                        <line
+                          x1={0}
+                          y1={RULER_HEIGHT + i * SIGNAL_HEIGHT}
+                          x2="100%"
+                          y2={RULER_HEIGHT + i * SIGNAL_HEIGHT}
+                          stroke="rgba(255,255,255,0.03)"
+                          strokeWidth={1}
+                        />
+                        {/* Waveform */}
+                        {renderSignalWave(sig.id, y, color)}
+                        {/* Cursor value overlay */}
+                        {cursorValues && cursorValues.has(sig.id) && (
+                          <text
+                            x={(cursorTime! - vcdData.minTime) * pixelsPerUnit + 4}
+                            y={y + 4}
+                            fill={color}
+                            fontSize="10"
+                            fontFamily="ui-monospace, monospace"
+                            fontWeight="bold"
+                            style={{
+                              paintOrder: 'stroke',
+                              stroke: 'rgba(0,0,0,0.7)',
+                              strokeWidth: 3,
+                            }}
+                          >
+                            {cursorValues.get(sig.id)}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+
+                  {/* Cursor line */}
+                  {cursorTime !== null && (
+                    <line
+                      x1={(cursorTime - vcdData.minTime) * pixelsPerUnit}
+                      y1={0}
+                      x2={(cursorTime - vcdData.minTime) * pixelsPerUnit}
+                      y2={viewportHeight}
+                      stroke="#f472b6"
+                      strokeWidth={1.5}
+                      strokeDasharray="4 3"
+                    />
+                  )}
+
+                  {/* Cursor time label */}
+                  {cursorTime !== null && (
+                    <g>
+                      <rect
+                        x={(cursorTime - vcdData.minTime) * pixelsPerUnit - 24}
+                        y={2}
+                        width={48}
+                        height={16}
+                        rx={3}
+                        fill="#f472b6"
                       />
                       <text
-                        x={x + 4}
-                        y={RULER_HEIGHT - 6}
-                        fill="rgba(255,255,255,0.5)"
+                        x={(cursorTime - vcdData.minTime) * pixelsPerUnit}
+                        y={13}
+                        fill="white"
                         fontSize="9"
                         fontFamily="ui-monospace, monospace"
+                        textAnchor="middle"
+                        fontWeight="bold"
                       >
-                        {formatTime(t)}
+                        {formatTime(cursorTime)}
                       </text>
                     </g>
-                  );
-                })}
-
-                {/* Ruler baseline */}
-                <line
-                  x1={0}
-                  y1={RULER_HEIGHT}
-                  x2="100%"
-                  y2={RULER_HEIGHT}
-                  stroke="rgba(255,255,255,0.15)"
-                  strokeWidth={1}
-                />
-
-                {/* Signal waveforms */}
-                {selectedSignalInfo.map((sig, i) => {
-                  const y = RULER_HEIGHT + i * SIGNAL_HEIGHT + SIGNAL_HEIGHT / 2;
-                  const color = WAVE_COLORS[i % WAVE_COLORS.length];
-                  return (
-                    <g key={sig.id}>
-                      {/* Signal separator line */}
-                      <line
-                        x1={0}
-                        y1={RULER_HEIGHT + i * SIGNAL_HEIGHT}
-                        x2="100%"
-                        y2={RULER_HEIGHT + i * SIGNAL_HEIGHT}
-                        stroke="rgba(255,255,255,0.03)"
-                        strokeWidth={1}
-                      />
-                      {/* Waveform */}
-                      {renderSignalWave(sig.id, y, color)}
-                      {/* Cursor value overlay */}
-                      {cursorValues && cursorValues.has(sig.id) && (
-                        <text
-                          x={(cursorTime! - vcdData.minTime) * pixelsPerUnit + 4}
-                          y={y + 4}
-                          fill={color}
-                          fontSize="10"
-                          fontFamily="ui-monospace, monospace"
-                          fontWeight="bold"
-                          style={{
-                            paintOrder: 'stroke',
-                            stroke: 'rgba(0,0,0,0.7)',
-                            strokeWidth: 3,
-                          }}
-                        >
-                          {cursorValues.get(sig.id)}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-
-                {/* Cursor line */}
-                {cursorTime !== null && (
-                  <line
-                    x1={(cursorTime - vcdData.minTime) * pixelsPerUnit}
-                    y1={0}
-                    x2={(cursorTime - vcdData.minTime) * pixelsPerUnit}
-                    y2={viewportHeight}
-                    stroke="#f472b6"
-                    strokeWidth={1.5}
-                    strokeDasharray="4 3"
-                  />
-                )}
-
-                {/* Cursor time label */}
-                {cursorTime !== null && (
-                  <g>
-                    <rect
-                      x={(cursorTime - vcdData.minTime) * pixelsPerUnit - 24}
-                      y={2}
-                      width={48}
-                      height={16}
-                      rx={3}
-                      fill="#f472b6"
-                    />
-                    <text
-                      x={(cursorTime - vcdData.minTime) * pixelsPerUnit}
-                      y={13}
-                      fill="white"
-                      fontSize="9"
-                      fontFamily="ui-monospace, monospace"
-                      textAnchor="middle"
-                      fontWeight="bold"
-                    >
-                      {formatTime(cursorTime)}
-                    </text>
-                  </g>
-                )}
-              </svg>
+                  )}
+                </svg>
+              </div>
             </div>
+          )}
+        </div>
+
+        {/* AI Waveform Q&A Panel (slide-in sidebar) */}
+        {aiPanelOpen && (
+          <div className="w-[380px] shrink-0 border-l border-border-default bg-bg-primary animate-in slide-in-from-right duration-200">
+            <WaveformQAPanel
+              vcdData={vcdData}
+              selectedSignals={selectedSignals}
+              onClose={() => setAiPanelOpen(false)}
+            />
           </div>
         )}
       </div>

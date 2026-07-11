@@ -1,7 +1,7 @@
 import TopNav from './TopNav';
 import LeftSidebar from './LeftSidebar';
 import RightPanel from './RightPanel';
-import TerminalPanel from '../terminal/TerminalPanel';
+import BottomPanel from './BottomPanel';
 import { useUIStore } from '../../stores/uiStore';
 
 interface WorkspaceLayoutProps {
@@ -25,7 +25,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
           <main className="flex-1 overflow-hidden">
             {children}
           </main>
-          <TerminalPanel />
+          <BottomPanel />
         </div>
 
         {/* Right AI Panel */}

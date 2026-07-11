@@ -40,6 +40,10 @@ export default function TopNav() {
     toggleRightPanel,
     terminalOpen,
     toggleTerminal,
+    simPanelOpen,
+    toggleSimPanel,
+    setBottomTab,
+    bottomTab,
     activeView,
     setActiveView,
   } = useUIStore();
@@ -93,11 +97,33 @@ export default function TopNav() {
         })}
       </div>
 
-      {/* Right section: auth + terminal + AI panel toggle */}
+      {/* Right section: auth + simulate + terminal + AI panel toggle */}
       <div className="flex items-center gap-1">
         <AuthButton />
         <button
-          onClick={toggleTerminal}
+          onClick={() => {
+            if (!simPanelOpen) setBottomTab('simulate');
+            toggleSimPanel();
+          }}
+          className={`
+            flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm
+            transition-all duration-150 cursor-pointer
+            ${simPanelOpen
+              ? 'bg-accent-muted text-accent-primary'
+              : 'text-text-muted hover:text-text-secondary hover:bg-bg-hover'
+            }
+          `}
+          title={simPanelOpen ? 'Close simulator' : 'Open simulator'}
+          aria-label={simPanelOpen ? 'Close simulator' : 'Open simulator'}
+        >
+          <Activity size={16} />
+          <span className="hidden sm:inline-block text-xs">Simulate</span>
+        </button>
+        <button
+          onClick={() => {
+            if (!terminalOpen) setBottomTab('terminal');
+            toggleTerminal();
+          }}
           className={`
             flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm
             transition-all duration-150 cursor-pointer

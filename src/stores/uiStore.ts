@@ -14,12 +14,21 @@ interface UIState {
   toggleRightPanel: () => void;
   setRightPanelOpen: (open: boolean) => void;
 
+  /* Bottom Panel Tab: 'terminal' | 'simulate' */
+  bottomTab: 'terminal' | 'simulate';
+  setBottomTab: (tab: 'terminal' | 'simulate') => void;
+
   /* Terminal Panel */
   terminalOpen: boolean;
   terminalHeight: number;
   toggleTerminal: () => void;
   setTerminalOpen: (open: boolean) => void;
   setTerminalHeight: (height: number) => void;
+
+  /* Simulation Panel */
+  simPanelOpen: boolean;
+  toggleSimPanel: () => void;
+  setSimPanelOpen: (open: boolean) => void;
 
   /* Active navigation view */
   activeView: NavView;
@@ -49,6 +58,15 @@ export const useUIStore = create<UIState>((set) => ({
   toggleTerminal: () => set((s) => ({ terminalOpen: !s.terminalOpen })),
   setTerminalOpen: (open) => set({ terminalOpen: open }),
   setTerminalHeight: (height) => set({ terminalHeight: height }),
+
+  /* Bottom panel tab defaults */
+  bottomTab: 'terminal',
+  setBottomTab: (tab) => set({ bottomTab: tab }),
+
+  /* Simulation panel defaults — closed */
+  simPanelOpen: false,
+  toggleSimPanel: () => set((s) => ({ simPanelOpen: !s.simPanelOpen })),
+  setSimPanelOpen: (open) => set({ simPanelOpen: open }),
 
   /* Navigation */
   activeView: 'explorer',

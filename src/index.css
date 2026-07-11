@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* ─── Silicon Notebook Design System ───
+ * Dark theme inspired by VS Code & Notion
+ * Background: #0d1117 (main), #161b22 (panels), #21262d (hover)
+ * Text: #e6edf3 (primary), #8b949e (muted)
+ * Accent: #58a6ff (blue)
+ * Monospace: JetBrains Mono (loaded from Google Fonts)
+ */
+
+@theme {
+  /* Fonts */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", "Consolas", monospace;
+
+  /* Base colors - VS Code Dark inspired palette */
+  --color-bg-primary: #0d1117;
+  --color-bg-secondary: #161b22;
+  --color-bg-tertiary: #21262d;
+  --color-bg-elevated: #1c2128;
+  --color-bg-hover: #292e36;
+  --color-bg-active: #343941;
+  --color-bg-overlay: rgba(0, 0, 0, 0.6);
+
+  /* Text colors */
+  --color-text-primary: #e6edf3;
+  --color-text-secondary: #c9d1d9;
+  --color-text-muted: #8b949e;
+  --color-text-disabled: #484f58;
+  --color-text-accent: #58a6ff;
+  --color-text-link: #58a6ff;
+  --color-text-success: #3fb950;
+  --color-text-warning: #d29922;
+  --color-text-danger: #f85149;
+
+  /* Border colors */
+  --color-border-default: #30363d;
+  --color-border-muted: #21262d;
+  --color-border-accent: #58a6ff;
+
+  /* Accent colors */
+  --color-accent-primary: #58a6ff;
+  --color-accent-hover: #79b8ff;
+  --color-accent-muted: rgba(88, 166, 255, 0.15);
+  --color-accent-subtle: rgba(88, 166, 255, 0.08);
+
+  /* Semantic colors */
+  --color-success: #3fb950;
+  --color-warning: #d29922;
+  --color-danger: #f85149;
+  --color-info: #58a6ff;
+
+  /* Editor specific */
+  --color-editor-bg: #1e1e1e;
+  --color-editor-line: #2d2d2d;
+  --color-editor-active: #264f78;
+  --color-editor-selection: #264f78;
+  --color-editor-gutter: #858585;
+  --color-editor-current-line: rgba(255, 255, 255, 0.04);
+
+  /* Sidebar specific */
+  --color-sidebar-bg: #161b22;
+  --color-sidebar-hover: #1c2128;
+  --color-sidebar-active: #292e36;
+  --color-sidebar-text: #c9d1d9;
+  --color-sidebar-text-muted: #8b949e;
+  --color-sidebar-border: #21262d;
+
+  /* Panel specific */
+  --color-panel-bg: #161b22;
+  --color-panel-border: #30363d;
+  --color-panel-header: #21262d;
+
+  /* Spacing */
+  --spacing-panel: 0.75rem;
+  --spacing-section: 1rem;
+  --spacing-layout: 1.25rem;
+
+  /* Sidebar widths */
+  --spacing-sidebar: 280px;
+  --spacing-sidebar-collapsed: 0px;
+  --spacing-panel-right: 360px;
+  --spacing-topnav: 48px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Shadows */
+  --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-focus: 0 0 0 2px rgba(88, 166, 255, 0.3);
+
+  /* Transitions */
+  --ease-default: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Font sizes */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.25rem;
+  --text-2xl--line-height: 1.75rem;
+
+  /* Font weights */
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Scrollbar */
+  --scrollbar-width: 8px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #424242;
+  --scrollbar-thumb-hover: #555555;
+}
+
+/* ─── Base Styles ─── */
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Scrollbar Styling ─── */
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-width);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* ─── Selection ─── */
+
+::selection {
+  background-color: var(--color-accent-muted);
+  color: var(--color-text-primary);
+}
+
+/* ─── Focus Styles ─── */
+
+*:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Utility Classes ─── */
+
+.text-accent {
+  color: var(--color-text-accent);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.text-danger {
+  color: var(--color-text-danger);
+}
+
+.text-success {
+  color: var(--color-text-success);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* ─── Transitions ─── */
+
+.transition-panel {
+  transition: width 200ms var(--ease-soft), opacity 200ms var(--ease-soft);
+}
+
+.transition-fade {
+  transition: opacity 150ms var(--ease-soft);
+}
+
+/* ─── Reduced Motion ─── */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Animations ─── */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 200ms var(--ease-soft);
+}

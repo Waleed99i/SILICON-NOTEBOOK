@@ -2,6 +2,8 @@
 
 **An AI-native engineering workspace for digital hardware engineers, FPGA developers, and ASIC designers.**
 
+![interface](docs/interface.png)
+
 Silicon Notebook is a browser-based IDE built for SystemVerilog/Verilog RTL development. It combines a professional code editor with AI-powered assistance, project management, and a built-in terminal — all accessible from your browser with no installation required.
 
 ---

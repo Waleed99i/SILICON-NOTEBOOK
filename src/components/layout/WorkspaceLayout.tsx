@@ -1,6 +1,7 @@
 import TopNav from './TopNav';
 import LeftSidebar from './LeftSidebar';
 import RightPanel from './RightPanel';
+import TerminalPanel from '../terminal/TerminalPanel';
 import { useUIStore } from '../../stores/uiStore';
 
 interface WorkspaceLayoutProps {
@@ -19,10 +20,13 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
         {/* Left Sidebar */}
         <LeftSidebar />
 
-        {/* Center Workspace */}
-        <main className="flex-1 overflow-hidden flex flex-col min-w-0">
-          {children}
-        </main>
+        {/* Center Workspace + Terminal */}
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+          <main className="flex-1 overflow-hidden">
+            {children}
+          </main>
+          <TerminalPanel />
+        </div>
 
         {/* Right AI Panel */}
         <RightPanel />

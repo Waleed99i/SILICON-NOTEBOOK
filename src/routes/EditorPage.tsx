@@ -1,12 +1,16 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useUIStore } from '../stores/uiStore';
 import { useProjectStore } from '../stores/projectStore';
 import MonacoEditor from '../components/editor/MonacoEditor';
 import PreviewRenderer from '../components/preview/PreviewRenderer';
-import { Code2, FolderOpen, FileCode2, X, File } from 'lucide-react';
+import WaveformViewer from '../components/waveform/WaveformViewer';
+import SignalTree from '../components/waveform/SignalTree';
+import { parseVCD } from '../components/waveform/vcdParser';
+import { Code2, FolderOpen, FileCode2, X, File, Activity } from 'lucide-react';
 
 const CODE_TYPES = new Set(['v', 'sv', 'svh']);
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp']);
+const VCD_TYPE = 'vcd';
 
 function getFileIcon(fileType: string) {
   if (CODE_TYPES.has(fileType)) return <FileCode2 size={14} className="shrink-0 text-info" />;
@@ -71,6 +75,46 @@ export default function EditorPage() {
   const activeTab = openTabs.find((t) => t.fileId === activeTabId) ?? openTabs[openTabs.length - 1];
   const activeFileType = activeTab ? fileTypeMap[activeTab.fileId] : null;
   const showMonaco = isCodeFile(activeFileType);
+  const isVcdFile = activeFileType === VCD_TYPE;
+
+  // VCD waveform state
+  const [selectedSignals, setSelectedSignals] = useState<string[]>([]);
+
+  // Parse VCD content when a VCD file is active
+  const vcdData = useMemo(() => {
+    if (!isVcdFile || !activeTab) return null;
+    const editorContent = useProjectStore.getState().editorContent[activeTab.fileId];
+    if (!editorContent) return null;
+    try {
+      const parsed = parseVCD(editorContent);
+      // Auto-select first 8 signals on first load
+      const allIds = Array.from(parsed.signals.keys());
+      if (selectedSignals.length === 0 && allIds.length > 0) {
+        const autoSelect = allIds.slice(0, Math.min(8, allIds.length));
+        // Use setTimeout to avoid setState during render
+        setTimeout(() => setSelectedSignals(autoSelect), 0);
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }, [isVcdFile, activeTab?.fileId]);
+
+  const handleToggleSignal = (signalId: string) => {
+    setSelectedSignals((prev) =>
+      prev.includes(signalId)
+        ? prev.filter((id) => id !== signalId)
+        : [...prev, signalId]
+    );
+  };
+
+  const handleSelectAll = (signalIds: string[]) => {
+    setSelectedSignals(signalIds);
+  };
+
+  const handleDeselectAll = () => {
+    setSelectedSignals([]);
+  };
 
   return (
     <div className="flex-1 flex flex-col min-w-0">
@@ -94,7 +138,11 @@ export default function EditorPage() {
               `}
               onClick={() => useProjectStore.getState().setActiveTab(tab.fileId)}
             >
-              {getFileIcon(tabFileType)}
+              {tabFileType === VCD_TYPE ? (
+                <Activity size={14} className="shrink-0 text-accent-primary" />
+              ) : (
+                getFileIcon(tabFileType)
+              )}
               <span className="truncate max-w-[120px]">{tab.fileName}</span>
               {tabIsDirty && (
                 <span className="w-2 h-2 rounded-full bg-warning shrink-0" />
@@ -114,9 +162,29 @@ export default function EditorPage() {
         })}
       </div>
 
-      {/* Editor / Preview content */}
+      {/* Editor / Preview / Waveform content */}
       {activeTab ? (
-        showMonaco ? (
+        isVcdFile && vcdData ? (
+          <div className="flex-1 flex overflow-hidden">
+            {/* Signal tree sidebar */}
+            <div className="w-64 shrink-0 border-r border-border-default overflow-hidden">
+              <SignalTree
+                vcdData={vcdData}
+                selectedSignals={selectedSignals}
+                onToggleSignal={handleToggleSignal}
+                onSelectAll={handleSelectAll}
+                onDeselectAll={handleDeselectAll}
+              />
+            </div>
+            {/* Waveform viewer */}
+            <div className="flex-1 overflow-hidden">
+              <WaveformViewer
+                vcdData={vcdData}
+                selectedSignals={selectedSignals}
+              />
+            </div>
+          </div>
+        ) : showMonaco ? (
           <MonacoEditor fileId={activeTab.fileId} />
         ) : (
           <PreviewRenderer fileId={activeTab.fileId} />

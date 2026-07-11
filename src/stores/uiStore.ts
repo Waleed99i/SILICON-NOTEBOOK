@@ -14,6 +14,13 @@ interface UIState {
   toggleRightPanel: () => void;
   setRightPanelOpen: (open: boolean) => void;
 
+  /* Terminal Panel */
+  terminalOpen: boolean;
+  terminalHeight: number;
+  toggleTerminal: () => void;
+  setTerminalOpen: (open: boolean) => void;
+  setTerminalHeight: (height: number) => void;
+
   /* Active navigation view */
   activeView: NavView;
   setActiveView: (view: NavView) => void;
@@ -35,6 +42,13 @@ export const useUIStore = create<UIState>((set) => ({
   rightPanelWidth: 360,
   toggleRightPanel: () => set((s) => ({ rightPanelOpen: !s.rightPanelOpen })),
   setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
+
+  /* Terminal panel defaults — closed, default height 200px */
+  terminalOpen: false,
+  terminalHeight: 200,
+  toggleTerminal: () => set((s) => ({ terminalOpen: !s.terminalOpen })),
+  setTerminalOpen: (open) => set({ terminalOpen: open }),
+  setTerminalHeight: (height) => set({ terminalHeight: height }),
 
   /* Navigation */
   activeView: 'explorer',

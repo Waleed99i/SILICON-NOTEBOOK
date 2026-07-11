@@ -16,7 +16,7 @@ export interface Folder {
   createdAt: number;
 }
 
-export type FileType = 'v' | 'sv' | 'svh' | 'pdf' | 'png' | 'jpg' | 'jpeg' | 'gif' | 'webp' | 'bmp';
+export type FileType = 'v' | 'sv' | 'svh' | 'vcd' | 'pdf' | 'png' | 'jpg' | 'jpeg' | 'gif' | 'webp' | 'bmp';
 
 export interface ProjectFile {
   id: string;
@@ -75,7 +75,8 @@ export type NavView =
   | 'documentation'
   | 'learning'
   | 'timeline'
-  | 'chat';
+  | 'chat'
+  | 'waveform';
 
 export interface NavItem {
   id: NavView;
@@ -93,4 +94,5 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'learning', label: 'Learning', icon: 'GraduationCap' },
   { id: 'timeline', label: 'Timeline', icon: 'Clock' },
   { id: 'chat', label: 'AI Chat', icon: 'MessageSquare' },
+  { id: 'waveform', label: 'Waveform', icon: 'Activity' },
 ];

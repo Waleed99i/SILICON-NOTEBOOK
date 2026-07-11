@@ -5,6 +5,7 @@ import {
   PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
+  Terminal as TerminalIcon,
   FolderTree,
   Code2,
   BookOpen,
@@ -14,6 +15,7 @@ import {
   GraduationCap,
   Clock,
   MessageSquare,
+  Activity,
 } from 'lucide-react';
 import AuthButton from './AuthButton';
 
@@ -27,6 +29,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string; size?: n
   GraduationCap,
   Clock,
   MessageSquare,
+  Activity,
 };
 
 export default function TopNav() {
@@ -35,6 +38,8 @@ export default function TopNav() {
     toggleSidebar,
     rightPanelOpen,
     toggleRightPanel,
+    terminalOpen,
+    toggleTerminal,
     activeView,
     setActiveView,
   } = useUIStore();
@@ -88,9 +93,25 @@ export default function TopNav() {
         })}
       </div>
 
-      {/* Right section: auth + AI panel toggle */}
+      {/* Right section: auth + terminal + AI panel toggle */}
       <div className="flex items-center gap-1">
         <AuthButton />
+        <button
+          onClick={toggleTerminal}
+          className={`
+            flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm
+            transition-all duration-150 cursor-pointer
+            ${terminalOpen
+              ? 'bg-accent-muted text-accent-primary'
+              : 'text-text-muted hover:text-text-secondary hover:bg-bg-hover'
+            }
+          `}
+          title={terminalOpen ? 'Close terminal' : 'Open terminal'}
+          aria-label={terminalOpen ? 'Close terminal' : 'Open terminal'}
+        >
+          <TerminalIcon size={16} />
+          <span className="hidden sm:inline-block text-xs">Terminal</span>
+        </button>
         <button
           onClick={toggleRightPanel}
           className={`
